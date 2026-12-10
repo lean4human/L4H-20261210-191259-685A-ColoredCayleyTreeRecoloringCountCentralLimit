@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-191259-685A-ColoredCayleyTreeRecoloringCountCentralLimit",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $T_n$ be the number of recolorings until no vertex is enabled. The expectation and variance of $T_n$ are taken over the tree, the initial coloring, and the scheduler. Prove that $\\operatorname{Var}(T_n)>0$ for all sufficiently large $n$ and that\n$$\n\\frac{T_n-\\mathbb{E}[T_n]}{\\sqrt{\\operatorname{Var}(T_n)}}\\ \\xrightarrow[n\\to\\infty]{\\mathrm{d}}\\ \\mathcal{N}(0,1).\n$$",
+          "title": "Central limit theorem for the recoloring count of a colored Cayley tree",
+          "value": "The result identifies the limiting law of the fluctuations in the number of sequential recolorings, using the count’s own mean and variance."
+        },
+        "zh": {
+          "statement": "设 $T_n$ 为达到没有可更新顶点的状态之前发生的重着色次数。期望与方差均按随机树、初始着色和随机调度的联合分布计算。证明对所有充分大的 $n$ 都有 $\\operatorname{Var}(T_n)>0$，并且\n$$\n\\frac{T_n-\\mathbb{E}[T_n]}{\\sqrt{\\operatorname{Var}(T_n)}}\\ \\xrightarrow[n\\to\\infty]{\\mathrm{d}}\\ \\mathcal{N}(0,1).\n$$",
+          "title": "彩色凯莱树重着色次数的中心极限定理",
+          "value": "该结果用顺序重着色次数自身的均值和方差进行标准化，确定其波动的极限分布。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Élie de Panafieu",
+          "Fabien Mathieu",
+          "Maria Potop-Butucaru",
+          "Sébastien Tixeuil"
+        ],
+        "locator": "arXiv:2611.17989v1, §6, p. 15, first open clause in “We leave open the central limit theorem for the k-colored tree …”, referring to equations (18) and (19).",
+        "path": "README.md",
+        "prior_credit": "De Panafieu, Mathieu, Potop-Butucaru, and Tixeuil give the finite count law in Theorem 10 and pose the central limit theorem in Section 6. The Trureturing contributors prove the fixed-palette limit together with eventual positivity of the exact source variance.",
+        "revision": "185ce81e7bd1469b3bb2854648c15fac69607406",
+        "sha256": "41fe011732808b658c9885d5b846cc9b59d5f58223293906952b251613273c87"
+      },
+      "state": "preparing",
+      "target_digest": "0423cd2ed18fca9e2532ec7ea785c99b823ce571d39aa36cc3a581abd47a098e"
+    }
+  }
 }
