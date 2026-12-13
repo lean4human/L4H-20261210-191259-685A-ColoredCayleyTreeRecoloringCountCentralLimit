@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The k = 1 case is the separate monochrome CLT in Theorem 9. No growth regime for k is quantified.",
+      "clause": "fixed-palette-and-policy",
+      "conclusion": "The target covers the whole fixed-k family of Theorem 10 under free-color recoloring. The count is invariant under changes to the policy or injective palette relabelings.",
+      "definitions": "ZMod k is the k-element initial palette for k ≥ 2. An embedding preserves and reflects equality of initial colors in the ambient palette.",
+      "dependencies": "Paper §2, pp. 4–5, and §5.2, Theorems 9 and 10, p. 13. Lean obtains NeZero k from 2 ≤ k.",
+      "hypotheses": "The policy accepts a history, the current coloring and an enabled vertex, and returns a color absent from its neighborhood. A palette of size at least max(k, Δ + 1) gives such a policy for a tree of maximum degree Δ.",
+      "nonvacuity": "A finite palette of at least max(k, n) colors works simultaneously for all sampled n-vertex trees. This follows from Δ ≤ n − 1.",
+      "quantifiers": "One integer k is fixed before the limit. The palette, embedding and policy may vary with row N, and the policy may depend on the sampled rooted tree and initial coloring.",
+      "scope_and_credit": "The fixed-k open regime belongs to the four paper authors. Dependence on the past preserves the count because the enabled set depends on the initial conflicts and the ordered list of movers.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The one-vertex rooted tree is a legitimate row. The index N + 1 starts the sequence there.",
+      "clause": "uniform-rooted-labeled-tree",
+      "conclusion": "This is the Cayley-tree law of §5.2. Forgetting the root preserves uniformity on underlying labeled trees because each has n possible roots. The rank statistic ignores that root.",
+      "definitions": "Tree n is a simple graph on Fin n with IsTree. The Fin n coordinate of Coloring is its root. Relabeling vertex i by i.val + 1 gives the manuscript vertex set.",
+      "dependencies": "Paper §5.2, p. 12, gives the rooted model and root invariance. Theorem 10 on p. 13 uses the same rooted law.",
+      "hypotheses": "Uniform mass on the finite product induces uniform mass on rooted labeled trees because every pair consisting of the root and underlying tree has the same number of coloring and permutation choices.",
+      "nonvacuity": "A labeled path provides a tree at every positive order, and a root can always be chosen.",
+      "quantifiers": "Every positive order n arises once as N + 1. The joint sample includes every possible root and every tree on the labeled set.",
+      "scope_and_credit": "The source is the uniform finite labeled tree model introduced in §5.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both proper and monochrome initial assignments are allowed. The fixed k can be 2.",
+      "clause": "independent-initial-colors",
+      "conclusion": "Each coloring conditional on the tree and ranks has probability k to the power −n. A given tree edge initially conflicts with probability 1/k, as in Theorem 10.",
+      "definitions": "Uniform measure on functions to a finite k-element set gives the product of the k-point uniform laws. The embedding transfers this palette without changing color equalities.",
+      "dependencies": "Paper §2, p. 4, specifies the independent uniform colors. Theorem 10 identifies the initial conflict forest on a tree.",
+      "hypotheses": "k ≥ 2 ensures a finite nonempty color space. There is no conditioning on proper initial colorings.",
+      "nonvacuity": "Every coloring function is in the finite support, including constant colorings and any proper two-coloring of the tree.",
+      "quantifiers": "For each row the source measure uses all functions Fin n → ZMod k, independently of the root, tree and permutation.",
+      "scope_and_credit": "The authors’ initial distribution is the product of uniform vertex colors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If the enabled set is empty, the schedule terminates. An initially isolated vertex in the conflict graph remains disabled.",
+      "clause": "uniform-sequential-scheduler",
+      "conclusion": "The eligible ranks are exchangeable after conditioning on preceding mover choices, so the next mover is uniform on the enabled set. A history-dependent policy is determined by those choices and colors and reveals no additional rank information.",
+      "definitions": "FreePolicy expresses the conflict guard and admissible action. Under increasing rank, the next mover is the smallest ranked enabled vertex, and moveCount uses the resulting local maxima in the initial conflict graph.",
+      "dependencies": "Paper §2, p. 4, and Lemma 1, pp. 5–6. The count comparison uses the ranked schedule pathwise and its equality in law to the central daemon under uniform ranks.",
+      "hypotheses": "A free-color move deletes precisely the remaining conflict edges incident to its mover and creates none. For a given executed prefix the enabled set therefore depends on the initial conflict graph and the preceding movers.",
+      "nonvacuity": "A tree with an initially conflicting edge has a first move. A sufficiently large palette supports each legal step.",
+      "quantifiers": "Conditional on the rooted tree and initial colors, the permutation of ranks is uniform. Each sequential step selects a single vertex from the current enabled set.",
+      "scope_and_credit": "Lemma 1 supplies the reduction for the authors’ random central daemon. Proposition 1 discusses other activation models with the same count law.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An initially proper coloring has S_n = n and T_n = 0. The rank maximum is a peak, so the finite count is between zero and n − 1 for positive n.",
+      "clause": "recoloring-count",
+      "conclusion": "For the ranked schedule each nonpeak recolors once and each peak stays put, so the count is n − S_n. Uniform ranks give this law for the sequential daemon by Lemma 1.",
+      "definitions": "The statistic subtracts from n the number of vertices whose rank exceeds each initially same-color neighbor’s rank. The universal test counts isolated conflict vertices as peaks.",
+      "dependencies": "Paper Lemma 1, pp. 5–6, and Theorem 10, p. 13. The latter gives the finite generating function for S_n, and T_n is obtained by reflection and translation.",
+      "hypotheses": "Ranks are distinct and the embedding is injective. A moved vertex cannot regain a conflict.",
+      "nonvacuity": "A monochrome tree of order at least two has an enabled vertex, hence a positive count in every rank order.",
+      "quantifiers": "The count is defined for every sample of each row, including initially proper colorings.",
+      "scope_and_credit": "The frozen count represents the paper’s stabilization time in successful sequential recolorings.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The singleton count is zero and the formal quotient is total. The eventual variance assertion guarantees valid probabilistic standardization for every sufficiently large row.",
+      "clause": "joint-mean-and-variance",
+      "conclusion": "The centering and scaling are the exact unconditional moments at finite n, as used in the CLT normalization in Theorem 9 and the moment formulas for the colored case in §5.2.",
+      "definitions": "The standardization subtracts the integral of moveCount over sourceMeasure and divides by Real.sqrt of its variance. The uniform permutation represents the scheduler.",
+      "dependencies": "Paper §5.2, Eqs. (17)–(18), and Appendix D, Proposition 10, p. 28. Eq. (18) is the linear asymptotic for that same variance.",
+      "hypotheses": "The count has finite range and the sample measure is a probability measure at every n ≥ 1. Hence its mean and variance are finite.",
+      "nonvacuity": "The finite source has full support, and the presence of both zero and positive counts at n ≥ 2 makes the denominator strictly positive there.",
+      "quantifiers": "Each row has its own joint source measure and both moments use that same row.",
+      "scope_and_credit": "Taking the joint law includes both scheduler and sample randomness. The paper provides moments and uses them to motivate the colored-tree limit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The n = 1 count is identically zero. The displayed formula asks for eventual positivity.",
+      "clause": "eventual-positive-variance",
+      "conclusion": "The two initial-color events give respectively zero and positive recoloring counts, so the exact variance is positive for n ≥ 2. The coefficient of n in Eq. (18) gives the same eventual conclusion.",
+      "definitions": "The variance is exactly that of moveCount under the finite joint source measure.",
+      "dependencies": "Paper Corollary 6, Eq. (18), p. 13, and Proposition 10, p. 28. Lean uses variance of the same count and measure as standardized.",
+      "hypotheses": "For each n ≥ 2, a proper two-coloring and a monochrome coloring of a fixed sampled tree both have positive probability under k ≥ 2.",
+      "nonvacuity": "For k ≥ 2 the linear coefficient in Eq. (18) is positive, since e^(1/k) > 1 + 1/k ≥ 1 + 1/k².",
+      "quantifiers": "Eventually atTop on natural numbers means all sufficiently large N and hence all sufficiently large n = N + 1.",
+      "scope_and_credit": "The positivity clause makes the normalization in the source question well defined on the limiting tail.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The finite prefix, including the singleton, has no effect on convergence. The bipartite p → 0 question has its own graph law and parameter.",
+      "clause": "standard-normal-weak-limit",
+      "conclusion": "The exact standardized native recoloring count converges in distribution to the standard normal, as requested by the first open clause of §6.",
+      "definitions": "Tendsto atTop gives n → ∞ through the positive integer rows. gaussianReal 0 1 has mean zero and variance one. The test integrals express weak convergence.",
+      "dependencies": "Paper §6, p. 15, referring to Eq. (18) and the finite peak law in Eq. (19). The weak convergence criterion on ℝ uses all bounded continuous real tests.",
+      "hypotheses": "Fixed k ≥ 2 and the joint model from §2 and §5.2. Eventual positive variance ensures every sufficiently late standardization uses a positive square root.",
+      "nonvacuity": "The positive variance and finite expectations make the law of the standardized real random variable well defined for all sufficiently late rows.",
+      "quantifiers": "For every real bounded continuous test function f, its expectation under the standardized row law tends to its expectation under the standard Gaussian.",
+      "scope_and_credit": "The paper authors pose the fixed-k question. The Trureturing theorem supplies the corresponding weak limit for its native source law.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "39a70a7b357847d866151ed0fcc813641b3bf1258845413298d9d35cc63cdaa0",
+  "repository": "lean4human/L4H-20261210-191259-685A-ColoredCayleyTreeRecoloringCountCentralLimit",
+  "reviewer_operation": "site-review-E422-QSTTtA2vuG_nj871l9uAR1KDiwasmSYrxetq1I",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The pinned PDF and its full layout text agree. The first clause of §6, printed p. 15, expressly asks for the colored-tree CLT. Theorem 10 supplies the fixed k ≥ 2 and the tree and color laws, §2 supplies the daemon, and Lemma 1 proves the exact relation between recolorings and the initial conflict peaks. Eqs. (17)–(18) and Appendix D Proposition 10 identify the finite-row moments and the linear variance, while Eq. (19) gives the finite peak law. The normalization in Theorem 9 for the monochrome case explains the exact-moment form carried over to fixed k ≥ 2. Eventual positivity follows already from two positive-probability classes of initial colorings at n ≥ 2. Thus this extra assertion is intrinsic to the normalization. The frozen weak limit answers the full tree clause. The bipartite limit as p goes to zero remains outside this question. The current manuscript has both titles, and the bilingual site content agrees with it. The KaTeX 0.19.1 report for this admin snapshot contains 23 formulas across the bilingual statements and assumptions with no warnings. The labels and size bounds agree with the tree, color and policy domains in Lean, and both displayed limits use the exact same centering, variance square root and standard normal target. The source citations are all pinned to the same version. The saved prior-solution role identifies the upstream native-law theorem. A formal submission for the frozen signature still needs a transport of the sample and policy, count law and actual moments, followed by passage from weak convergence of probability measures to the target test integrals.",
+  "source_digest": "0568168daa417ee026de6d8dd452da30697cd8cffad79e211d4922891afb309b",
+  "target_id": "proposition"
+}

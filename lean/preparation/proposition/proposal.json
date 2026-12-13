@@ -1,0 +1,120 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix an integer $k\\ge 2$.",
+      "id": "fixed-palette-and-policy",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (k : ℕ) (hk : 2 ≤ k) (Palette : ℕ → Type u) (embed : ∀ N, ZMod k ↪ Palette N)\n    (policy : ∀ (N : ℕ) (s : ColoredCayleyTree.Coloring (N + 1) k),\n      ColoredCayleyTree.FreePolicy (K := Palette N) s.1.2.val),\n    letI : NeZero k := ⟨by omega⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each $n\\ge 1$, sample a rooted labeled tree uniformly on the vertex set $\\{1,\\ldots,n\\}$.",
+      "id": "uniform-rooted-labeled-tree",
+      "lean_fragment": "abbrev ColoredCayleyTree.Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}\n\nabbrev ColoredCayleyTree.Coloring (n k : ℕ) :=\n  (Fin n × ColoredCayleyTree.Tree n) × (Fin n → ZMod k)\n\nabbrev ColoredCayleyTree.Sample (n k : ℕ) :=\n  Equiv.Perm (Fin n) × ColoredCayleyTree.Coloring n k\n\ninstance ColoredCayleyTree.sampleMeasurableSpace (n k : ℕ) :\n    MeasurableSpace (ColoredCayleyTree.Sample n k) := ⊤\n\ninstance ColoredCayleyTree.sampleMeasurableSingleton (n k : ℕ) :\n    MeasurableSingletonClass (ColoredCayleyTree.Sample n k) := ⟨fun _ => trivial⟩\n\nnoncomputable def ColoredCayleyTree.sourceMeasure (n k : ℕ) [NeZero k] :\n    Measure (ColoredCayleyTree.Sample n k) :=\n  letI : Fintype (ColoredCayleyTree.Sample n k) := Fintype.ofFinite _\n  Measure.uniformOfFinset Finset.univ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Independently of the tree, color its vertices independently and uniformly from $k$ initial colors.",
+      "id": "independent-initial-colors",
+      "lean_fragment": "abbrev ColoredCayleyTree.Coloring (n k : ℕ) :=\n  (Fin n × ColoredCayleyTree.Tree n) × (Fin n → ZMod k)\n\nabbrev ColoredCayleyTree.Sample (n k : ℕ) :=\n  Equiv.Perm (Fin n) × ColoredCayleyTree.Coloring n k\n\ninstance ColoredCayleyTree.sampleMeasurableSpace (n k : ℕ) :\n    MeasurableSpace (ColoredCayleyTree.Sample n k) := ⊤\n\ninstance ColoredCayleyTree.sampleMeasurableSingleton (n k : ℕ) :\n    MeasurableSingletonClass (ColoredCayleyTree.Sample n k) := ⟨fun _ => trivial⟩\n\nnoncomputable def ColoredCayleyTree.sourceMeasure (n k : ℕ) [NeZero k] :\n    Measure (ColoredCayleyTree.Sample n k) :=\n  letI : Fintype (ColoredCayleyTree.Sample n k) := Fintype.ofFinite _\n  Measure.uniformOfFinset Finset.univ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A vertex is enabled if it has a neighbor of the same color. At each step, choose one currently enabled vertex uniformly and change its color to a color absent from its neighborhood.",
+      "id": "uniform-sequential-scheduler",
+      "lean_fragment": "abbrev ColoredCayleyTree.Sample (n k : ℕ) :=\n  Equiv.Perm (Fin n) × ColoredCayleyTree.Coloring n k\n\ninstance ColoredCayleyTree.sampleMeasurableSpace (n k : ℕ) :\n    MeasurableSpace (ColoredCayleyTree.Sample n k) := ⊤\n\ninstance ColoredCayleyTree.sampleMeasurableSingleton (n k : ℕ) :\n    MeasurableSingletonClass (ColoredCayleyTree.Sample n k) := ⟨fun _ => trivial⟩\n\nnoncomputable def ColoredCayleyTree.sourceMeasure (n k : ℕ) [NeZero k] :\n    Measure (ColoredCayleyTree.Sample n k) :=\n  letI : Fintype (ColoredCayleyTree.Sample n k) := Fintype.ofFinite _\n  Measure.uniformOfFinset Finset.univ\n\ndef ColoredCayleyTree.FreePolicy {n : ℕ} {K : Type u} (G : SimpleGraph (Fin n)) :=\n  (past : List (Fin n)) → (color : Fin n → K) → (v : Fin n) →\n    (∃ w, G.Adj v w ∧ color v = color w) →\n      {new : K // ∀ w, G.Adj v w → new ≠ color w}\n\n/-- The number of vertices minus the number of local maxima of the rank\non the initial conflict graph, including isolated vertices among the maxima.\nThe ranked sequential scheduler gives this count pathwise. -/\nnoncomputable def ColoredCayleyTree.moveCount {n k : ℕ} {K : Type u}\n    (embed : ZMod k ↪ K) (s : ColoredCayleyTree.Sample n k) : ℝ := by\n  classical\n  let peaks := Finset.univ.filter fun v : Fin n =>\n    ∀ w, s.2.1.2.val.Adj v w ∧ embed (s.2.2 v) = embed (s.2.2 w) → s.1 w < s.1 v\n  exact ((n - peaks.card : ℕ) : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $T_n$ be the number of recolorings until no vertex is enabled.",
+      "id": "recoloring-count",
+      "lean_fragment": "/-- The number of vertices minus the number of local maxima of the rank\non the initial conflict graph, including isolated vertices among the maxima.\nThe ranked sequential scheduler gives this count pathwise. -/\nnoncomputable def ColoredCayleyTree.moveCount {n k : ℕ} {K : Type u}\n    (embed : ZMod k ↪ K) (s : ColoredCayleyTree.Sample n k) : ℝ := by\n  classical\n  let peaks := Finset.univ.filter fun v : Fin n =>\n    ∀ w, s.2.1.2.val.Adj v w ∧ embed (s.2.2 v) = embed (s.2.2 w) → s.1 w < s.1 v\n  exact ((n - peaks.card : ℕ) : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The expectation and variance of $T_n$ are taken over the tree, the initial coloring, and the scheduler.",
+      "id": "joint-mean-and-variance",
+      "lean_fragment": "noncomputable def ColoredCayleyTree.standardized {n k : ℕ} [NeZero k] {K : Type u}\n    (embed : ZMod k ↪ K) (s : ColoredCayleyTree.Sample n k) : ℝ :=\n  let X : ColoredCayleyTree.Sample n k → ℝ := ColoredCayleyTree.moveCount embed\n  let μ := ColoredCayleyTree.sourceMeasure n k\n  (X s - ∫ t, X t ∂μ) / Real.sqrt (variance X μ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that $\\operatorname{Var}(T_n)>0$ for all sufficiently large $n$",
+      "id": "eventual-positive-variance",
+      "lean_fragment": "    (∀ᶠ N : ℕ in atTop,\n      0 < variance (ColoredCayleyTree.moveCount (n := N + 1) (embed N))\n        (ColoredCayleyTree.sourceMeasure (N + 1) k)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\frac{T_n-\\mathbb{E}[T_n]}{\\sqrt{\\operatorname{Var}(T_n)}}\\ \\xrightarrow[n\\to\\infty]{\\mathrm{d}}\\ \\mathcal{N}(0,1).\n$$",
+      "id": "standard-normal-weak-limit",
+      "lean_fragment": "      ∀ f : ℝ →ᵇ ℝ,\n        Tendsto (fun N : ℕ =>\n          ∫ s, f (ColoredCayleyTree.standardized (embed N) s)\n            ∂ColoredCayleyTree.sourceMeasure (N + 1) k) atTop\n          (𝓝 (∫ x, f x ∂gaussianReal 0 1))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-bfdb3faf7bdbe7d5b99a84f0cb2ea8a5ac4901b8",
+  "reading": {
+    "en": {
+      "contribution": "The frozen statement expresses the open tree clause using the ranked representation of the scheduler, the exact mean and variance under the joint sampling law, and a weak limit tested against bounded continuous functions.",
+      "credit": "Élie de Panafieu, Fabien Mathieu, Maria Potop-Butucaru and Sébastien Tixeuil pose the tree limit in Section 6 of arXiv:2611.17989v1. They establish the reduction to peaks and the finite law. The pinned Trureturing declaration proves the corresponding native fixed-palette limit.",
+      "motivation": "The exact finite law and linear variance raise the question of how the number of sequential recolorings fluctuates around its mean on a uniformly sampled colored Cayley tree.",
+      "statement": "Let $T_n$ be the number of recolorings until no vertex is enabled. The expectation and variance of $T_n$ are taken over the tree, the initial coloring, and the scheduler. Prove that $\\operatorname{Var}(T_n)>0$ for all sufficiently large $n$ and that\n$$\n\\frac{T_n-\\mathbb{E}[T_n]}{\\sqrt{\\operatorname{Var}(T_n)}}\\ \\xrightarrow[n\\to\\infty]{\\mathrm{d}}\\ \\mathcal{N}(0,1).\n$$",
+      "title": "Central limit theorem for the recoloring count of a colored Cayley tree"
+    },
+    "zh": {
+      "contribution": "冻结命题用随机排名表示顺序调度，按树、初始着色和调度的联合分布计算精确均值与方差，再用有界连续测试函数表述正态弱收敛。",
+      "credit": "Élie de Panafieu、Fabien Mathieu、Maria Potop-Butucaru 与 Sébastien Tixeuil 在 arXiv:2611.17989v1 第 6 节提出树模型的极限问题，并给出峰点归约与有限规模分布。固定版本的 Trureturing 声明证明了相应的固定初始颜色数极限。",
+      "motivation": "均匀彩色凯莱树的重着色次数已有精确的有限规模分布和线性增长的方差。自然的问题是，这个次数在均值附近的波动是否趋于正态。",
+      "statement": "设 $T_n$ 为达到没有可更新顶点的状态之前发生的重着色次数。期望与方差均按随机树、初始着色和随机调度的联合分布计算。证明对所有充分大的 $n$ 都有 $\\operatorname{Var}(T_n)>0$，并且\n$$\n\\frac{T_n-\\mathbb{E}[T_n]}{\\sqrt{\\operatorname{Var}(T_n)}}\\ \\xrightarrow[n\\to\\infty]{\\mathrm{d}}\\ \\mathcal{N}(0,1).\n$$",
+      "title": "彩色凯莱树重着色次数的中心极限定理"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-191259-685A-ColoredCayleyTreeRecoloringCountCentralLimit",
+  "review_scope": {
+    "boundary_cases": "The n = 1 tree has a zero count and zero variance. At every n ≥ 2 the proper and monochrome initial colorings witness differing counts for k ≥ 2. The normalized law uses its eventual positive-variance tail.",
+    "correspondence": {
+      "conclusion": "The variance of the unconditional move count is eventually strictly positive. Centering by the exact mean and scaling by the square root of the exact variance gives convergence in distribution to the standard normal.",
+      "correspondence": "The Lean sample is the uniform finite product of a rank permutation, a root, a simple labeled tree and a color function. The score is n minus the initial conflict peaks, with the mean and variance taken over this product. The integrals against bounded continuous f express the Gaussian weak limit.",
+      "definitions": "Section 2 defines the conflict guard, the free-color move and the random central daemon. Section 5.2 defines the uniform rooted labeled tree, and Theorem 10 gives the colored peak law. Lemma 1 identifies the move-count law as n minus the local-maximum count on the initial conflict graph for uniform independent ranks.",
+      "hypotheses": "Fix k ≥ 2. At every positive order use a uniform rooted labeled tree, independent uniform initial colors on k colors, and sequential uniform choices from enabled vertices. The ambient palette embeds the initial colors and a history-dependent policy supplies a legal new color.",
+      "reviewer": "site-review-E422-QSTTtA2vuG_nj871l9uAR1KDiwasmSYrxetq1I",
+      "scope": "The target addresses the independent fixed-k colored Cayley-tree clause. The source treats the monochrome tree in Theorem 9 and discusses the separate bipartite regime in Proposition 9 and §6.",
+      "source_statement": "In arXiv:2611.17989v1, §6, printed p. 15, Élie de Panafieu, Fabien Mathieu, Maria Potop-Butucaru and Sébastien Tixeuil write “We leave open the central limit theorem for the k-colored tree, which the linear variance Eq. (18) and the n-th power in Eq. (19) suggest”. They also pose the bipartite p → 0 regime, a separate question."
+    },
+    "dependencies": "The model uses §2, Lemma 1, §5.2 Corollary 6 and Theorem 10, and Appendix D Proposition 10 of the fixed paper. The saved prior-solution reference points to CayleyTreeProbability.colored_cayley_tree_clt at Trureturing commit 5f1bb01d92f79c036c93b564d2a7931573620ef4, lines 66–84. The literal Lean target is self-contained over Mathlib.",
+    "domains": "Lean uses size N + 1, Fin (N + 1) for the labeled vertices, and ZMod k for the k initial colors. The palette and its embedding can vary by row. The statistic and its standardized law are real-valued.",
+    "nonvacuity": "Every positive size has a rooted labeled path and a finite uniform sample space. A palette with at least max(k, n) colors supplies valid policies for every tree of size n. The count is independent of the legal color choices.",
+    "preparer": "site-publication-bfdb3faf7bdbe7d5b99a84f0cb2ea8a5ac4901b8",
+    "reviewer": "site-review-E422-QSTTtA2vuG_nj871l9uAR1KDiwasmSYrxetq1I",
+    "source_sha256": "0568168daa417ee026de6d8dd452da30697cd8cffad79e211d4922891afb309b",
+    "target_digest": "0423cd2ed18fca9e2532ec7ea785c99b823ce571d39aa36cc3a581abd47a098e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Élie de Panafieu",
+      "Fabien Mathieu",
+      "Maria Potop-Butucaru",
+      "Sébastien Tixeuil"
+    ],
+    "locator": "arXiv:2611.17989v1, §6, p. 15, first open clause in “We leave open the central limit theorem for the k-colored tree …”, referring to equations (18) and (19).",
+    "path": "README.md",
+    "prior_credit": "De Panafieu, Mathieu, Potop-Butucaru, and Tixeuil give the finite count law in Theorem 10 and pose the central limit theorem in Section 6. The Trureturing contributors prove the fixed-palette limit together with eventual positivity of the exact source variance.",
+    "revision": "bfdb3faf7bdbe7d5b99a84f0cb2ea8a5ac4901b8",
+    "sha256": "0568168daa417ee026de6d8dd452da30697cd8cffad79e211d4922891afb309b"
+  },
+  "source_digest": "0568168daa417ee026de6d8dd452da30697cd8cffad79e211d4922891afb309b",
+  "sources": {
+    "README.md": {
+      "sha256": "0568168daa417ee026de6d8dd452da30697cd8cffad79e211d4922891afb309b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped Topology\n\nuniverse u\n\nabbrev ColoredCayleyTree.Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}\n\nabbrev ColoredCayleyTree.Coloring (n k : ℕ) :=\n  (Fin n × ColoredCayleyTree.Tree n) × (Fin n → ZMod k)\n\nabbrev ColoredCayleyTree.Sample (n k : ℕ) :=\n  Equiv.Perm (Fin n) × ColoredCayleyTree.Coloring n k\n\ninstance ColoredCayleyTree.sampleMeasurableSpace (n k : ℕ) :\n    MeasurableSpace (ColoredCayleyTree.Sample n k) := ⊤\n\ninstance ColoredCayleyTree.sampleMeasurableSingleton (n k : ℕ) :\n    MeasurableSingletonClass (ColoredCayleyTree.Sample n k) := ⟨fun _ => trivial⟩\n\nnoncomputable def ColoredCayleyTree.sourceMeasure (n k : ℕ) [NeZero k] :\n    Measure (ColoredCayleyTree.Sample n k) :=\n  letI : Fintype (ColoredCayleyTree.Sample n k) := Fintype.ofFinite _\n  Measure.uniformOfFinset Finset.univ\n\ndef ColoredCayleyTree.FreePolicy {n : ℕ} {K : Type u} (G : SimpleGraph (Fin n)) :=\n  (past : List (Fin n)) → (color : Fin n → K) → (v : Fin n) →\n    (∃ w, G.Adj v w ∧ color v = color w) →\n      {new : K // ∀ w, G.Adj v w → new ≠ color w}\n\n/-- The number of vertices minus the number of local maxima of the rank\non the initial conflict graph, including isolated vertices among the maxima.\nThe ranked sequential scheduler gives this count pathwise. -/\nnoncomputable def ColoredCayleyTree.moveCount {n k : ℕ} {K : Type u}\n    (embed : ZMod k ↪ K) (s : ColoredCayleyTree.Sample n k) : ℝ := by\n  classical\n  let peaks := Finset.univ.filter fun v : Fin n =>\n    ∀ w, s.2.1.2.val.Adj v w ∧ embed (s.2.2 v) = embed (s.2.2 w) → s.1 w < s.1 v\n  exact ((n - peaks.card : ℕ) : ℝ)\n\nnoncomputable def ColoredCayleyTree.standardized {n k : ℕ} [NeZero k] {K : Type u}\n    (embed : ZMod k ↪ K) (s : ColoredCayleyTree.Sample n k) : ℝ :=\n  let X : ColoredCayleyTree.Sample n k → ℝ := ColoredCayleyTree.moveCount embed\n  let μ := ColoredCayleyTree.sourceMeasure n k\n  (X s - ∫ t, X t ∂μ) / Real.sqrt (variance X μ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k : ℕ) (hk : 2 ≤ k) (Palette : ℕ → Type u) (embed : ∀ N, ZMod k ↪ Palette N)\n    (policy : ∀ (N : ℕ) (s : ColoredCayleyTree.Coloring (N + 1) k),\n      ColoredCayleyTree.FreePolicy (K := Palette N) s.1.2.val),\n    letI : NeZero k := ⟨by omega⟩\n    (∀ᶠ N : ℕ in atTop,\n      0 < variance (ColoredCayleyTree.moveCount (n := N + 1) (embed N))\n        (ColoredCayleyTree.sourceMeasure (N + 1) k)) ∧\n      ∀ f : ℝ →ᵇ ℝ,\n        Tendsto (fun N : ℕ =>\n          ∫ s, f (ColoredCayleyTree.standardized (embed N) s)\n            ∂ColoredCayleyTree.sourceMeasure (N + 1) k) atTop\n          (𝓝 (∫ x, f x ∂gaussianReal 0 1))\n",
+    "state": "preparing",
+    "target_digest": "0423cd2ed18fca9e2532ec7ea785c99b823ce571d39aa36cc3a581abd47a098e"
+  },
+  "target_id": "proposition"
+}
