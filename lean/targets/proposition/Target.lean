@@ -53,7 +53,7 @@ def wishpool_target_prop : Prop :=
     (∀ᶠ N : ℕ in atTop,
       0 < variance (ColoredCayleyTree.moveCount (n := N + 1) (embed N))
         (ColoredCayleyTree.sourceMeasure (N + 1) k)) ∧
-      ∀ f : ℝ →ᵇ ℝ,
+      ∀ f : BoundedContinuousFunction ℝ ℝ,
         Tendsto (fun N : ℕ =>
           ∫ s, f (ColoredCayleyTree.standardized (embed N) s)
             ∂ColoredCayleyTree.sourceMeasure (N + 1) k) atTop

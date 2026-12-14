@@ -31,7 +31,7 @@ Location: arXiv:2611.17989v1, §6, p. 15, first open clause in “We leave open 
 
 De Panafieu, Mathieu, Potop-Butucaru, and Tixeuil give the finite count law in Theorem 10 and pose the central limit theorem in Section 6. The Trureturing contributors prove the fixed-palette limit together with eventual positivity of the exact source variance.
 
-Previous manuscript commit: `185ce81e7bd1469b3bb2854648c15fac69607406`
+Previous manuscript commit: `bfdb3faf7bdbe7d5b99a84f0cb2ea8a5ac4901b8`
 
 ## 中文题名
 
