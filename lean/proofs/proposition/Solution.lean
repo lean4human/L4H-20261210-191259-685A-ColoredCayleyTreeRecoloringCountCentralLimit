@@ -3,15 +3,39 @@ import Target
 import D5.S3.Combinatorics.Graph.CayleyColoring.NormalLimit
 
 open Filter MeasureTheory ProbabilityTheory
-open scoped CayleyTreeProbability Topology
+open scoped CayleyTreeProbability ENNReal Topology
 
 universe u
 
--- Each uniform measure uses its own discrete measurable-space instance.
+-- The frozen instance applies to the whole sample. The upstream instance is assembled
+-- from the permutation and coloring factors by the product instance.
+private abbrev upstreamSampleMeasurableSpace (n k : ℕ) :
+    MeasurableSpace (CayleyTreeProbability.SourceSample n k) :=
+  @Prod.instMeasurableSpace (Equiv.Perm (Fin n)) (CayleyReduction.Colored (Fin n) (ZMod k))
+    (CayleyTreeProbability.permutationMeasurableSpace n) inferInstance
+
+private theorem upstreamSampleMeasurableSingleton (n k : ℕ) :
+    @MeasurableSingletonClass (CayleyTreeProbability.SourceSample n k)
+      (upstreamSampleMeasurableSpace n k) :=
+  Prod.instMeasurableSingletonClass
+
+-- The mass assigned to a measurable set by the pushforward depends only on the
+-- size of its preimage and the size of the sample.
+private theorem uniform_map_apply {S : Type*} [Finite S] [MeasurableSpace S]
+    [MeasurableSingletonClass S] (X : S → ℝ) {s : Set ℝ} (hs : MeasurableSet s) :
+    (CayleyTreeProbability.uniform S).map X s = (Nat.card ↥(X ⁻¹' s) : ℝ≥0∞) / Nat.card S := by
+  classical
+  letI := Fintype.ofFinite S
+  rw [Measure.map_apply (measurable_of_finite X) hs, CayleyTreeProbability.uniform,
+    Measure.uniformOfFinset_apply, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+  congr 2
+  exact (Fintype.card_subtype (fun x => x ∈ X ⁻¹' s)).symm
+
 private theorem moveCount_identDistrib {n k : ℕ} [NeZero k] {K : Type u}
     (embed : ZMod k ↪ K) :
     @IdentDistrib (ColoredCayleyTree.Sample n k) (CayleyTreeProbability.SourceSample n k)
-      ℝ _ _ inferInstance (ColoredCayleyTree.moveCount embed)
+      ℝ (ColoredCayleyTree.sampleMeasurableSpace n k) (upstreamSampleMeasurableSpace n k)
+      inferInstance (ColoredCayleyTree.moveCount embed)
       (fun s => (CayleyExactAudit.sourceCount embed s : ℝ))
       (ColoredCayleyTree.sourceMeasure n k) (CayleyTreeProbability.sourceMeasure n k) := by
   classical
@@ -22,13 +46,35 @@ private theorem moveCount_identDistrib {n k : ℕ} [NeZero k] {K : Type u}
     simp only [CayleyExactAudit.sourceCount, CayleyScheduler.ranked_moves_complement,
       Fintype.card_fin] <;> rfl
   rw [sameCount]
-  refine ⟨(measurable_of_countable _).aemeasurable, (measurable_of_countable _).aemeasurable, ?_⟩
-  apply Measure.ext
-  intro s hs
-  rw [Measure.map_apply (μ := ColoredCayleyTree.sourceMeasure n k) (measurable_of_countable _) hs,
-    Measure.map_apply (μ := CayleyTreeProbability.sourceMeasure n k) (measurable_of_countable _) hs]
-  simp only [ColoredCayleyTree.sourceMeasure, CayleyTreeProbability.sourceMeasure,
-    CayleyTreeProbability.uniform, Measure.uniformOfFinset_apply]
+  constructor
+  · letI := ColoredCayleyTree.sampleMeasurableSpace n k
+    letI := ColoredCayleyTree.sampleMeasurableSingleton n k
+    exact (measurable_of_finite (ColoredCayleyTree.moveCount embed)).aemeasurable
+  · letI := upstreamSampleMeasurableSpace n k
+    letI := upstreamSampleMeasurableSingleton n k
+    exact (measurable_of_finite (ColoredCayleyTree.moveCount embed)).aemeasurable
+  · apply Measure.ext
+    intro s hs
+    have frozenApply := @uniform_map_apply (ColoredCayleyTree.Sample n k) inferInstance
+      (ColoredCayleyTree.sampleMeasurableSpace n k) (ColoredCayleyTree.sampleMeasurableSingleton n k)
+      (ColoredCayleyTree.moveCount embed) s hs
+    have upstreamApply := @uniform_map_apply (CayleyTreeProbability.SourceSample n k) inferInstance
+      (upstreamSampleMeasurableSpace n k) (upstreamSampleMeasurableSingleton n k)
+      (ColoredCayleyTree.moveCount embed) s hs
+    simpa only [ColoredCayleyTree.sourceMeasure, CayleyTreeProbability.sourceMeasure,
+      CayleyTreeProbability.uniform] using frozenApply.trans upstreamApply.symm
+
+private theorem standardized_integral_eq {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {μ : Measure α} {ν : Measure β} {X : α → ℝ} {Y : β → ℝ}
+    (h : IdentDistrib X Y μ ν) (f : BoundedContinuousFunction ℝ ℝ) :
+    (∫ s, f ((Y s - ∫ t, Y t ∂ν) / Real.sqrt (variance Y ν)) ∂ν) =
+      ∫ s, f ((X s - ∫ t, X t ∂μ) / Real.sqrt (variance X μ)) ∂μ := by
+  rw [← h.integral_eq, ← h.variance_eq]
+  let mean := ∫ t, X t ∂μ
+  let scale := Real.sqrt (variance X μ)
+  have normalizeMeasurable : Measurable (fun x : ℝ => (x - mean) / scale) := by
+    fun_prop
+  exact (h.comp (f.continuous.measurable.comp normalizeMeasurable)).integral_eq.symm
 
 theorem wishpool_solution : wishpool_target_prop.{u} := by
   unfold wishpool_target_prop
@@ -38,25 +84,22 @@ theorem wishpool_solution : wishpool_target_prop.{u} := by
   have countLaw (N : ℕ) := moveCount_identDistrib (n := N + 1) (embed N)
   refine ⟨?_, ?_⟩
   · filter_upwards [clt.1] with N hN
-    rwa [(countLaw N).variance_eq]
+    have varianceEq := @IdentDistrib.variance_eq _ _
+      (ColoredCayleyTree.sampleMeasurableSpace (N + 1) k) (upstreamSampleMeasurableSpace (N + 1) k)
+      _ _ _ _ (countLaw N)
+    rwa [varianceEq]
   · intro f
     have limit := (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp clt.2) f
     refine limit.congr (fun N => ?_)
-    change (∫ x, f x ∂(CayleyTreeProbability.sourceMeasure (N + 1) k).map
-        (CayleyTreeProbability.sourceStandardized (embed N))) =
-      ∫ s, f (ColoredCayleyTree.standardized (embed N) s)
-        ∂ColoredCayleyTree.sourceMeasure (N + 1) k
-    rw [integral_map (μ := CayleyTreeProbability.sourceMeasure (N + 1) k)
-      (φ := CayleyTreeProbability.sourceStandardized (embed N))
-      (measurable_of_countable _).aemeasurable f.continuous.measurable.aestronglyMeasurable]
-    simp only [CayleyTreeProbability.sourceStandardized, ColoredCayleyTree.standardized,
-      ← (countLaw N).integral_eq, ← (countLaw N).variance_eq]
-    let mean := ∫ s, ColoredCayleyTree.moveCount (embed N) s
-      ∂ColoredCayleyTree.sourceMeasure (N + 1) k
-    let scale := Real.sqrt (variance (ColoredCayleyTree.moveCount (embed N))
-      (ColoredCayleyTree.sourceMeasure (N + 1) k))
-    have normalizeMeasurable : Measurable (fun x : ℝ => (x - mean) / scale) := by
-      fun_prop
-    have testMeasurable : Measurable (fun x : ℝ => f ((x - mean) / scale)) :=
-      f.continuous.measurable.comp normalizeMeasurable
-    exact ((countLaw N).comp testMeasurable).integral_eq.symm
+    have mapIntegral :=
+      letI := upstreamSampleMeasurableSpace (N + 1) k
+      letI := upstreamSampleMeasurableSingleton (N + 1) k
+      integral_map (μ := CayleyTreeProbability.sourceMeasure (N + 1) k)
+        (φ := CayleyTreeProbability.sourceStandardized (embed N)) (f := (f : ℝ → ℝ))
+        (measurable_of_finite (CayleyTreeProbability.sourceStandardized (embed N))).aemeasurable
+        f.continuous.measurable.aestronglyMeasurable
+    refine mapIntegral.trans ?_
+    simpa only [CayleyTreeProbability.sourceStandardized, ColoredCayleyTree.standardized] using
+      (@standardized_integral_eq _ _
+        (ColoredCayleyTree.sampleMeasurableSpace (N + 1) k) (upstreamSampleMeasurableSpace (N + 1) k)
+        _ _ _ _ (countLaw N) f)
