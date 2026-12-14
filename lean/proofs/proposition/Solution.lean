@@ -103,7 +103,7 @@ private theorem standardized_integral_eq {α β : Type*} [MeasurableSpace α] [M
     fun_prop
   exact (h.comp (f.continuous.measurable.comp normalizeMeasurable)).integral_eq.symm
 
-theorem wishpool_solution : wishpool_target_prop.{u} := by
+theorem wishpool_solution : wishpool_target_prop := by
   unfold wishpool_target_prop
   intro k hk Palette embed policy
   let : NeZero k := ⟨by omega⟩
