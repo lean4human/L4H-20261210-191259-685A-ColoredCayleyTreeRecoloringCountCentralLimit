@@ -24,6 +24,30 @@
           "value": "该结果用顺序重着色次数自身的均值和方差进行标准化，确定其波动的极限分布。"
         }
       },
+      "review": {
+        "boundary_cases": "当 n=1 时次数恒为零。当 n≥2 时，每棵树可用两种初始颜色作合法着色，正概率给出零次。全同色事件也有正概率并至少触发一次更新。有限次数因此有正方差，足以满足目标的最终正性。 Lean 的单点项采用总定义的实除法，有限首项对 atTop 极限没有影响。",
+        "correspondence": {
+          "conclusion": "当 n=1 时次数恒为零。当 n≥2 时，每棵树可用两种初始颜色作合法着色，正概率给出零次。全同色事件也有正概率并至少触发一次更新。有限次数因此有正方差，足以满足目标的最终正性。 对每个有界连续实值函数 f，标准化次数的联合期望趋于 f 对均值 0、方差 1 的高斯测度的积分。这是实数概率律弱收敛的判别条件，正整数行可用 N+1 枚举。论文定理 9 为单色时使用同一标准化。",
+          "correspondence": "目标第 8–25 行实现联合有限样本，第 27–40 行对应合法重着色和峰值补计数，第 42–60 行给出精确标准化、最终方差正性与有界连续测试函数收敛。",
+          "definitions": "顶点 n=N+1，用 Fin n 表示。均匀乘积抽样由树及其根、逐点独立的均匀初始配色和独立均匀排名组成，每个样本的权重相同。每棵标号树可选 n 个根，根不参与计数。ZMod k 仅作 k 个初始颜色的标签，单射保持颜色的相等关系。 按排名从早到晚处理时，某顶点恰在存在排名更大的初始同色邻点时更新一次。初始冲突图的孤立顶点自动是峰值。故实际次数为 Tₙ=n−Sₙ。第 5.2 节定理 10 的式 (19) 是峰值数 Sₙ 的概率生成函数，v^(n−j) 的系数给出 P(Tₙ=j)。父子同色事件在给定树后各边独立，概率 1/k。",
+          "hypotheses": "在初始冲突图中保留端点同色的边。每步在当前可更新点中均匀选一个，用邻点未使用的颜色重着色。论文以 q≥max(k,Δ+1) 保证存在自由色，目标直接要求各行各树有合法策略，策略可依赖已选顶点历史和当前配色。一次合法更新只移除与更新点相接的冲突边，当前可更新集逐步缩小。给定树、初始配色和已选历史，均匀排名在剩余可更新集上的相对次序仍均匀，所以先取最小排名实现论文的条件均匀调度。论文引理 1 对依赖独立内部随机性的选色规则也适用，计数对合法选色路径恒定。",
+          "reviewer": "site-review-aiRW29dpmzUMUSRuIPWd0OX47xiIrBbgSPr1yoCiLos",
+          "scope": "固定 arXiv v1 第 6 节第 15 页第一个树模型子问，量词为每个固定整数 k≥2。第二个子问是二部 Erdős–Rényi 图中边概率 p→0（第 5.4 节），属于独立问题。变动 k 的极限也超出本次范围。k=1 的单色极限已由第 5.2 节定理 9 给出。",
+          "source_statement": "arXiv:2611.17989v1 §6 p. 15, “We leave open the central limit theorem for the 𝑘-colored tree, which the linear variance Eq. (18) and the 𝑛-th power in Eq. (19) suggest, and the regime 𝑝 → 0 of the bipartite model.”"
+        },
+        "dependencies": "arXiv v1 第 2 节与引理 1 固定动态含义。第 5.2 节式 (17)–(19) 给出同一有限模型的矩与精确分布，第 6 节提出固定 k 的极限问题。Trureturing 的固定声明及蓝图给出该开放子问的后续解答。",
+        "domains": "k 在序列外固定且至少为二。树大小 n=N+1，N 取全部自然数并趋于无穷。每行允许自己的环境色板、初始颜色单射和合法策略。极限是实数上的概率律。",
+        "evidence": {
+          "audit_sha256": "f12193e0f24af832a5c1d0608572fe966d343e7f5fe61fac329a9fb2967de481",
+          "owner_pull_request": 2,
+          "proposal_sha256": "990f9274ad9c270dc54a99e6a6180d087885c079ca699a3c88493cd253cce419"
+        },
+        "nonvacuity": "每个正整数 n 都存在有根标号树，且初始配色和排列样本均非空。对每行统一选 q=max(k,n) 可容纳初始颜色并超过所有树的最大度，选择最小可用色即可构造所量化的策略。",
+        "preparer": "site-publication-b1738e8f5d2dc8c65cd6198b4ab36967aff18746",
+        "reviewer": "site-review-aiRW29dpmzUMUSRuIPWd0OX47xiIrBbgSPr1yoCiLos",
+        "source_sha256": "276aad93009a07038be5b8b9361b54a5451759c6e8d7d6973d7f85acdbce0980",
+        "target_digest": "73851725e3cb5fdec43b28ff20400d201147ae729026239b7b199a6c084c2fb3"
+      },
       "source": {
         "authors": [
           "Élie de Panafieu",
@@ -37,7 +61,7 @@
         "revision": "b1738e8f5d2dc8c65cd6198b4ab36967aff18746",
         "sha256": "276aad93009a07038be5b8b9361b54a5451759c6e8d7d6973d7f85acdbce0980"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "73851725e3cb5fdec43b28ff20400d201147ae729026239b7b199a6c084c2fb3"
     }
   }
