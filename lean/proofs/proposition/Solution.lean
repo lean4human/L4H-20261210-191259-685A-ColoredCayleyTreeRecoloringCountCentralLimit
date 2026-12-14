@@ -30,7 +30,10 @@ private theorem sourceCount_eq_moveCount {n k : ℕ} {K : Type u}
   apply Finset.ext
   intro v
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, CayleyScheduler.conflict,
-    Function.comp_apply, Set.mem_setOf_eq]
+    Function.comp_apply]
+  change (∀ w : Fin n, s.2.1.2.val.Adj v w ∧
+    embed (s.2.2 v) = embed (s.2.2 w) → s.1 w < s.1 v) ↔ _
+  rfl
 
 -- The mass assigned to a measurable set by the pushforward depends only on the
 -- size of its preimage and the size of the sample.
