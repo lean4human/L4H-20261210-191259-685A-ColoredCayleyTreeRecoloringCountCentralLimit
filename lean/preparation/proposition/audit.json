@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "单点树的根和唯一标号均确定，配色仍均匀。",
+      "clause": "tree-and-initial-colors",
+      "conclusion": "联合样本与论文有根标号树模型及引理 1 采用的独立排名一致。",
+      "definitions": "顶点 n=N+1，用 Fin n 表示。均匀乘积抽样由树及其根、逐点独立的均匀初始配色和独立均匀排名组成，每个样本的权重相同。每棵标号树可选 n 个根，根不参与计数。ZMod k 仅作 k 个初始颜色的标签，单射保持颜色的相等关系。",
+      "dependencies": "arXiv v1 第 2 节、第 3.1 节和第 5.2 节。Target 第 8–25 行。",
+      "hypotheses": "树均匀抽取，初始配色按顶点独立均匀，排名独立于两者。",
+      "nonvacuity": "每个正整数 n 都存在有根标号树，且初始配色和排列样本均非空。对每行统一选 q=max(k,n) 可容纳初始颜色并超过所有树的最大度，选择最小可用色即可构造所量化的策略。",
+      "quantifiers": "每个固定 k≥2，每个 n=N+1。",
+      "scope_and_credit": "论文作者定义的固定初始颜色数树模型。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "没有可更新点的配置立即停机。一次合法更新后该顶点不再更新。",
+      "clause": "random-central-daemon",
+      "conclusion": "排名的最小可更新点实现原调度的条件选择律，更新后不会新生冲突。",
+      "definitions": "在初始冲突图中保留端点同色的边。每步在当前可更新点中均匀选一个，用邻点未使用的颜色重着色。论文以 q≥max(k,Δ+1) 保证存在自由色，目标直接要求各行各树有合法策略，策略可依赖已选顶点历史和当前配色。一次合法更新只移除与更新点相接的冲突边，当前可更新集逐步缩小。给定树、初始配色和已选历史，均匀排名在剩余可更新集上的相对次序仍均匀，所以先取最小排名实现论文的条件均匀调度。论文引理 1 对依赖独立内部随机性的选色规则也适用，计数对合法选色路径恒定。",
+      "dependencies": "arXiv v1 第 2 节、第 3.1 节引理 1。Target 第 27–40 行及第 49–51 行。",
+      "hypotheses": "颜色单射嵌入环境色板，策略只能选用邻点未占用的颜色。冻结目标第 49–51 行量化此策略。",
+      "nonvacuity": "每个正整数 n 都存在有根标号树，且初始配色和排列样本均非空。对每行统一选 q=max(k,n) 可容纳初始颜色并超过所有树的最大度，选择最小可用色即可构造所量化的策略。",
+      "quantifiers": "每行、每个树与初始配色样本均具备合法策略。在每个非终止历史上，下一步在当前可更新点中均匀抽取。",
+      "scope_and_credit": "论文的顺序随机中心调度和冲突守卫。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "完全无冲突时所有顶点都是峰值，次数为零。峰值数至多为 n，自然数减法与整数差一致。",
+      "clause": "finite-recoloring-count",
+      "conclusion": "Target 中的 n 减峰值数就是排名调度的实际重着色次数，因而具有原调度的计数律。",
+      "definitions": "按排名从早到晚处理时，某顶点恰在存在排名更大的初始同色邻点时更新一次。初始冲突图的孤立顶点自动是峰值。故实际次数为 Tₙ=n−Sₙ。第 5.2 节定理 10 的式 (19) 是峰值数 Sₙ 的概率生成函数，v^(n−j) 的系数给出 P(Tₙ=j)。父子同色事件在给定树后各边独立，概率 1/k。",
+      "dependencies": "arXiv v1 引理 1、定理 10 及式 (19)，以及附录 D 对定理 10 的证明。Target 第 32–40 行。",
+      "hypotheses": "同色冲突由初始配色及树边决定，排名是排列，合法更新只移除冲突。",
+      "nonvacuity": "k≥2 且 n≥2 时，合法二着色和全同色使计数取到不同值。",
+      "quantifiers": "每个正规模和每个树、配色及排名样本。",
+      "scope_and_credit": "原文作者给出有限彩色峰值律。上游解答另以精确占用律作为证明桥梁。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "n=1 的零方差行由最终正性处理，无需把该行当作非退化分布。",
+      "clause": "exact-standardization",
+      "conclusion": "标准化保留源计数的有限行中心与尺度。",
+      "definitions": "以同一有限联合概率测度计算重着色次数的精确期望和方差，再以其精确标准差归一化。式 (17) 与式 (18) 给出均值与方差背景，式 (18) 的固定 k 方差主项为线性，附录 D 命题 10 给出有限方差的积分式。目标直接计算有限行矩，无须把渐近主项当作有限行矩。",
+      "dependencies": "arXiv v1 第 5.2 节定理 9、式 (17) 与式 (18)，附录 D 命题 10。Target 第 42–46 行。",
+      "hypotheses": "同一联合测度用于计数、期望和方差。计数有界，矩存在。",
+      "nonvacuity": "n≥2 的行有正方差，精确标准差为正。",
+      "quantifiers": "每个序列行采用该行计数的矩。",
+      "scope_and_credit": "标准化方式与论文中单色极限的陈述一致，应用对象为第 6 节的彩色树子问。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "n=1 时方差为零。n=2 起即为正。",
+      "clause": "eventual-variance-positivity",
+      "conclusion": "当 n=1 时次数恒为零。当 n≥2 时，每棵树可用两种初始颜色作合法着色，正概率给出零次。全同色事件也有正概率并至少触发一次更新。有限次数因此有正方差，足以满足目标的最终正性。",
+      "definitions": "计数方差在联合源测度下计算。atTop 上的最终命题等价于存在阈值且此后各规模均满足。",
+      "dependencies": "arXiv v1 第 5.2 节式 (18) 及引理 1。Target 第 48–55 行。",
+      "hypotheses": "均匀有限抽样中正概率事件保留。k≥2 允许两种颜色，树可以二着色。",
+      "nonvacuity": "每个正整数 n 都存在有根标号树，且初始配色和排列样本均非空。对每行统一选 q=max(k,n) 可容纳初始颜色并超过所有树的最大度，选择最小可用色即可构造所量化的策略。",
+      "quantifiers": "每个固定 k≥2 最终有严格正方差。",
+      "scope_and_credit": "正性使原问的精确方差归一化在极限范围内成立。上游解答包含该结论。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "有限前缀无碍极限。单色极限已有论文定理 9。固定 k 量词不涵盖增长的初始颜色数。",
+      "clause": "standard-normal-weak-limit",
+      "conclusion": "标准化重着色次数弱收敛至 N(0,1)。",
+      "definitions": "对每个有界连续实值函数 f，标准化次数的联合期望趋于 f 对均值 0、方差 1 的高斯测度的积分。这是实数概率律弱收敛的判别条件，正整数行可用 N+1 枚举。论文定理 9 为单色时使用同一标准化。",
+      "dependencies": "arXiv v1 第 6 节第 15 页第一个子问及第 5.2 节定理 9 的标准化范式。Target 第 53–60 行。固定上游定理给出弱拓扑中的概率律收敛。",
+      "hypotheses": "从统一的联合源测度推送精确标准化计数，极限测度为 gaussianReal 0 1。",
+      "nonvacuity": "联合抽样和可用策略在每行都有实例，标准化最终使用严格正的标准差。",
+      "quantifiers": "每个固定 k≥2 和任意一个实值有界连续测试函数，沿全部正规模取极限。",
+      "scope_and_credit": "固定 arXiv v1 第 6 节第 15 页第一个树模型子问，量词为每个固定整数 k≥2。第二个子问是二部 Erdős–Rényi 图中边概率 p→0（第 5.4 节），属于独立问题。变动 k 的极限也超出本次范围。k=1 的单色极限已由第 5.2 节定理 9 给出。 Élie de Panafieu、Fabien Mathieu、Maria Potop-Butucaru 与 Sébastien Tixeuil 提出原问并给出有限计数律。Trureturing 贡献者证明固定 k 的标准化极限。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "990f9274ad9c270dc54a99e6a6180d087885c079ca699a3c88493cd253cce419",
+  "repository": "lean4human/L4H-20261210-191259-685A-ColoredCayleyTreeRecoloringCountCentralLimit",
+  "reviewer_operation": "site-review-aiRW29dpmzUMUSRuIPWd0OX47xiIrBbgSPr1yoCiLos",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "arXiv:2611.17989v1 §6 p. 15, “We leave open the central limit theorem for the 𝑘-colored tree, which the linear variance Eq. (18) and the 𝑛-th power in Eq. (19) suggest, and the regime 𝑝 → 0 of the bipartite model.” 固定 arXiv v1 第 6 节第 15 页第一个树模型子问，量词为每个固定整数 k≥2。第二个子问是二部 Erdős–Rényi 图中边概率 p→0（第 5.4 节），属于独立问题。变动 k 的极限也超出本次范围。k=1 的单色极限已由第 5.2 节定理 9 给出。 v1 第 2–3.1 节、引理 1 与第 5.2 节定理 10 共同确定图、初始配色、调度及有限计数。第 5.2 节定理 9 提供精确标准化的同文范式。冻结稿逐项覆盖第一分句所需的这些条件、最终方差正性和标准高斯弱极限。两处已修订的既有解答定位仍钉在固定声明。",
+  "source_digest": "276aad93009a07038be5b8b9361b54a5451759c6e8d7d6973d7f85acdbce0980",
+  "target_id": "proposition"
+}
