@@ -19,6 +19,17 @@ private theorem upstreamSampleMeasurableSingleton (n k : ℕ) :
       (upstreamSampleMeasurableSpace n k) :=
   Prod.instMeasurableSingletonClass
 
+-- The explicit deciders are inferred from the two existing filters.
+private theorem filter_univ_eq_of_iff {α : Type*} [Fintype α]
+    {p q : α → Prop} (decP : DecidablePred p) (decQ : DecidablePred q)
+    (h : ∀ v, p v ↔ q v) :
+    @Finset.filter α p decP Finset.univ = @Finset.filter α q decQ Finset.univ := by
+  letI : DecidablePred p := decP
+  letI : DecidablePred q := decQ
+  apply Finset.ext
+  intro v
+  simpa only [Finset.mem_filter_univ] using h v
+
 -- Both counts subtract the cardinality of the same set of local maxima.
 private theorem sourceCount_eq_moveCount {n k : ℕ} {K : Type u}
     (embed : ZMod k ↪ K) (s : CayleyTreeProbability.SourceSample n k) :
@@ -27,12 +38,9 @@ private theorem sourceCount_eq_moveCount {n k : ℕ} {K : Type u}
   rw [CayleyExactAudit.sourceCount, CayleyScheduler.ranked_moves_complement, Fintype.card_fin]
   unfold CayleyProbe.filterCard ColoredCayleyTree.moveCount
   apply congrArg (fun peaks : Finset (Fin n) => ((n - peaks.card : ℕ) : ℝ))
-  apply Finset.ext
+  refine filter_univ_eq_of_iff _ _ ?_
   intro v
-  -- Read both filter predicates before unfolding the conflict graph.
-  conv_lhs => rw [Finset.mem_filter_univ]
-  conv_rhs => rw [Finset.mem_filter_univ]
-  all_goals simp only [CayleyScheduler.conflict, Function.comp_apply]
+  simp only [CayleyScheduler.conflict, Function.comp_apply]
 
 -- The mass assigned to a measurable set by the pushforward depends only on the
 -- size of its preimage and the size of the sample.
