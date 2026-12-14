@@ -34,11 +34,11 @@
         "locator": "arXiv:2611.17989v1, §6, p. 15, first open clause in “We leave open the central limit theorem for the k-colored tree …”, referring to equations (18) and (19).",
         "path": "README.md",
         "prior_credit": "De Panafieu, Mathieu, Potop-Butucaru, and Tixeuil give the finite count law in Theorem 10 and pose the central limit theorem in Section 6. The Trureturing contributors prove the fixed-palette limit together with eventual positivity of the exact source variance.",
-        "revision": "bfdb3faf7bdbe7d5b99a84f0cb2ea8a5ac4901b8",
-        "sha256": "0568168daa417ee026de6d8dd452da30697cd8cffad79e211d4922891afb309b"
+        "revision": "b1738e8f5d2dc8c65cd6198b4ab36967aff18746",
+        "sha256": "276aad93009a07038be5b8b9361b54a5451759c6e8d7d6973d7f85acdbce0980"
       },
       "state": "preparing",
-      "target_digest": "0423cd2ed18fca9e2532ec7ea785c99b823ce571d39aa36cc3a581abd47a098e"
+      "target_digest": "73851725e3cb5fdec43b28ff20400d201147ae729026239b7b199a6c084c2fb3"
     }
   }
 }
